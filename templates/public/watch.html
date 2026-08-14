@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#030507">
+  <title>المشاهدة · {{ settings.platform_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/player.css') }}">
+</head>
+<body class="player-body" data-content-id="{{ content_id }}">
+  <main class="player-shell" id="playerShell">
+    <video id="video" playsinline preload="metadata"></video>
+    <div class="player-poster" id="playerPoster"></div>
+    <div class="player-shade"></div>
+    <header class="player-top controls"><a class="player-back" id="playerBack" href="/" aria-label="رجوع">←</a><div><span id="seriesTitle">{{ settings.platform_name }}</span><h1 id="contentTitle">جارٍ التحميل...</h1></div><a class="player-brand" href="/"><span class="brand-mark"><i></i></span></a></header>
+    <div class="center-state" id="centerState"><span class="cinema-loader"><i></i></span><p id="statusText">يتم تجهيز المشاهدة الآمنة...</p><small id="statusDetail"></small><button class="button glass hidden" id="retryButton">إعادة المحاولة</button><button class="button primary hidden" id="loginRequired">تسجيل الدخول</button></div>
+    <button class="center-play controls hidden" id="centerPlay" aria-label="تشغيل أو إيقاف"><span></span></button>
+    <button class="skip-button hidden" id="skipButton">تخطي المقدمة <b>←</b></button>
+    <section class="player-controls controls" aria-label="أدوات المشغل">
+      <div class="timeline-wrap" id="timelineWrap"><div class="timeline-buffer" id="bufferBar"></div><div class="timeline-played" id="playedBar"></div><input id="timeline" type="range" min="0" max="100" value="0" step="0.1" aria-label="موضع التشغيل"><span class="timeline-tip" id="timelineTip"></span></div>
+      <div class="control-row">
+        <div class="control-group main-group"><button id="playButton" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path class="play-path" d="m8 5 11 7-11 7z"/></svg></button><button id="back10" aria-label="للخلف 10 ثوان"><span>↶</span><small>10</small></button><button id="forward10" aria-label="للأمام 10 ثوان"><span>↷</span><small>10</small></button><div class="volume-control"><button id="muteButton" aria-label="كتم الصوت"><svg viewBox="0 0 24 24"><path d="M5 10v4h4l5 4V6L9 10H5m12-1c1.5 1.6 1.5 4.4 0 6"/></svg></button><input id="volume" type="range" min="0" max="1" value="1" step=".05" aria-label="مستوى الصوت"></div><span class="time-code"><b id="currentTime">00:00</b><i>/</i><span id="duration">00:00</span></span></div>
+        <div class="control-group"><button id="previousEpisode" aria-label="الحلقة السابقة" disabled><span>↤</span></button><button id="nextEpisode" aria-label="الحلقة التالية" disabled><span>↦</span></button><button id="episodeButton" aria-label="الحلقات"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button><button id="subtitleButton" aria-label="الترجمة"><span>CC</span></button><button id="settingsButton" aria-label="إعدادات التشغيل"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg></button><button id="fullscreenButton" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
+      </div>
+    </section>
+    <aside class="episode-drawer" id="episodeDrawer"><div class="drawer-head"><div><span>قائمة الحلقات</span><h2 id="drawerTitle">الحلقات</h2></div><button data-close-drawer>×</button></div><div class="drawer-seasons" id="drawerSeasons"></div><div class="drawer-list" id="drawerList"></div></aside>
+    <div class="settings-popover" id="settingsPopover"><button data-panel="quality"><span>الجودة</span><b id="qualityValue">تلقائية</b></button><button data-panel="audio"><span>الصوت</span><b id="audioValue">الأصلي</b></button><button data-panel="speed"><span>سرعة التشغيل</span><b id="speedValue">عادية</b></button><div class="settings-options hidden" id="settingsOptions"></div></div>
+  </main>
+  <div class="player-login hidden" id="playerLogin"><form id="watchLoginForm"><span class="brand-mark"><i></i></span><h2>سجّل الدخول للمشاهدة</h2><p>جلسة تشغيل قصيرة وآمنة لكل جهاز.</p><input name="username" placeholder="اسم المستخدم" required><input id="watchPassword" name="password" type="password" dir="ltr" placeholder="كلمة المرور" required><label class="watch-show-password"><input id="showWatchPassword" type="checkbox"> إظهار كلمة المرور</label><button class="button primary full">تسجيل الدخول</button><small id="watchLoginError"></small><a href="/">العودة للرئيسية</a></form></div>
+  <div class="toast-stack" id="toasts"></div>
+  <script src="{{ url_for('static', filename='js/player.js') }}" defer></script>
+</body>
+</html>

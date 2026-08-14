@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0e14">
+  <title>لوحة الإدارة · {{ settings.platform_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body data-section="{{ section }}">
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="admin-brand"><span class="brand-symbol"><i></i></span><div><b>{{ settings.platform_name }}</b><small>MEDIA CONTROL</small></div><button id="sidebarClose">×</button></div>
+    <nav>
+      <span class="nav-label">نظرة عامة</span>
+      <a href="/admin" data-section="dashboard"><i>⌂</i><span>لوحة المعلومات</span></a>
+      <a href="/admin/statistics" data-section="statistics"><i>⌁</i><span>المراقبة والإحصاءات</span></a>
+      <span class="nav-label">إدارة المحتوى</span>
+      <a href="/admin/library" data-section="library"><i>▦</i><span>المكتبة</span></a>
+      <a href="/admin/movies" data-section="movies"><i>◉</i><span>الأفلام</span></a>
+      <a href="/admin/series" data-section="series"><i>▣</i><span>المسلسلات</span></a>
+      <a href="/admin/episodes" data-section="episodes"><i>▶</i><span>الحلقات</span></a>
+      <a href="/admin/sources" data-section="sources"><i>⌗</i><span>المصادر والتحليل</span></a>
+      <a href="/admin/tmdb" data-section="tmdb"><i>◆</i><span>TMDB Metadata</span></a>
+      <a href="/admin/skip-intro" data-section="skip-intro"><i>↠</i><span>المقدمة والملخص</span></a>
+      <span class="nav-label">البنية والتشغيل</span>
+      <a href="/admin/storage" data-section="storage"><i>▰</i><span>مساحات التخزين</span></a>
+      <a href="/admin/cache" data-section="cache"><i>◫</i><span>الكاش الذكي</span></a>
+      <a href="/admin/transcoding" data-section="transcoding"><i>⟳</i><span>التحويل والمعالجة</span></a>
+      <a href="/admin/sessions" data-section="sessions"><i>◌</i><span>جلسات التشغيل</span></a>
+      <span class="nav-label">النظام</span>
+      <a href="/admin/users" data-section="users"><i>♙</i><span>المستخدمون</span></a>
+      <a href="/admin/logs" data-section="logs"><i>☷</i><span>السجلات</span></a>
+      <a href="/admin/backup" data-section="backup"><i>⇩</i><span>النسخ والاستعادة</span></a>
+      <a href="/admin/settings" data-section="settings"><i>⚙</i><span>الإعدادات</span></a>
+    </nav>
+    <a class="public-link" href="/"><i>↗</i><span>فتح المنصة العامة</span></a>
+  </aside>
+  <div class="admin-layout">
+    <header class="admin-header">
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <div class="header-search"><i>⌕</i><input id="adminSearch" placeholder="بحث سريع في الصفحة..."></div>
+      <div class="health-pill"><i></i><span>النظام يعمل</span></div>
+      <button class="admin-profile" id="adminProfile"><span id="profileInitial">م</span><div><b id="profileName">مدير المنصة</b><small id="profileRole">Super Admin</small></div><i>⌄</i></button>
+      <div class="profile-menu" id="profileMenu"><a href="/">فتح المنصة</a><button id="adminLogout">تسجيل الخروج</button></div>
+    </header>
+    <main class="admin-main">
+      <div class="page-top"><div><span id="breadcrumb">الإدارة / الرئيسية</span><h1 id="pageTitle">لوحة المعلومات</h1><p id="pageDescription">مراقبة المنصة والبنية التشغيلية من مكان واحد.</p></div><div class="page-actions" id="pageActions"></div></div>
+      <div id="adminContent"><div class="admin-loading"><span></span><p>يتم تحميل بيانات المنصة...</p></div></div>
+    </main>
+  </div>
+
+  <div class="admin-modal-layer" id="adminModal"><div class="modal-shade" data-modal-close></div><section class="admin-modal"><header><div><span id="modalEyebrow">إدارة</span><h2 id="modalTitle">إضافة عنصر</h2></div><button data-modal-close>×</button></header><div id="modalBody"></div></section></div>
+  <div class="admin-login hidden" id="adminLogin"><form id="adminLoginForm"><span class="brand-symbol"><i></i></span><small>SECURE CONTROL</small><h1>لوحة إدارة المنصة</h1><p>سجّل الدخول بحساب إداري معتمد.</p><label>اسم المستخدم<input name="username" required autocomplete="username"></label><label>كلمة المرور<input id="adminPassword" name="password" type="password" dir="ltr" required autocomplete="current-password"></label><label class="login-show-password"><input id="showAdminPassword" type="checkbox"> إظهار كلمة المرور للتأكد منها</label><button class="admin-button primary" type="submit">دخول آمن</button><em id="adminLoginError"></em><a href="/">العودة للمنصة العامة</a></form></div>
+  <div class="admin-toasts" id="adminToasts"></div>
+  <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+</body>
+</html>

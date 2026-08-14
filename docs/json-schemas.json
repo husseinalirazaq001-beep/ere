@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stream.local/schemas/platform.json",
+  "title": "Streaming Platform JSON Records",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$"},
+    "timestamp": {"type": ["string", "null"], "format": "date-time"},
+    "content": {
+      "type": "object",
+      "required": ["id", "type", "title", "published", "created_at"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"enum": ["movie", "series", "episode"]},
+        "title": {"type": "string", "minLength": 1, "maxLength": 180},
+        "original_title": {"type": ["string", "null"]},
+        "description": {"type": ["string", "null"]},
+        "tmdb_id": {"type": ["integer", "null"], "minimum": 1},
+        "series_id": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "season_number": {"type": ["integer", "null"], "minimum": 0},
+        "episode_number": {"type": ["integer", "null"], "minimum": 1},
+        "year": {"type": ["string", "integer", "null"]},
+        "rating": {"type": ["number", "null"], "minimum": 0, "maximum": 10},
+        "genres": {"type": "array", "items": {"type": "string"}, "maxItems": 20},
+        "runtime": {"type": ["number", "null"], "minimum": 0},
+        "poster": {"type": ["string", "null"]},
+        "backdrop": {"type": ["string", "null"]},
+        "published": {"type": "boolean"},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "updated_at": {"$ref": "#/$defs/timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "source": {
+      "type": "object",
+      "required": ["id", "name", "type", "path", "status"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "type": {"enum": ["local", "remote"]},
+        "path": {"type": "string"},
+        "storage_id": {"type": ["string", "null"]},
+        "enabled": {"type": "boolean"},
+        "status": {"enum": ["new", "analyzing", "review", "published", "error"]},
+        "file_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "file_mapping": {
+      "type": "object",
+      "required": ["id", "source_id", "fingerprint", "mapping_status", "published", "primary", "priority"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "source_id": {"$ref": "#/$defs/id"},
+        "storage_id": {"type": ["string", "null"]},
+        "content_id": {"type": ["string", "null"]},
+        "local_path": {"type": ["string", "null"], "description": "Never serialized through public API"},
+        "remote_path": {"type": ["string", "null"], "description": "Never serialized through public API"},
+        "fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "duplicate_of": {"type": ["string", "null"]},
+        "mapping_status": {"enum": ["review", "mapped", "published", "broken"]},
+        "published": {"type": "boolean"},
+        "primary": {"type": "boolean"},
+        "priority": {"type": "integer", "minimum": 1},
+        "media": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "storage": {
+      "type": "object",
+      "required": ["id", "name", "protocol", "remote_path", "enabled", "priority", "purpose", "status"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 80},
+        "protocol": {"enum": ["LOCAL", "FTP", "SFTP"]},
+        "host": {"type": "string", "maxLength": 253},
+        "port": {"type": "integer", "minimum": 0, "maximum": 65535},
+        "username": {"type": "string", "maxLength": 128},
+        "password_enc": {"type": "string", "description": "Fernet ciphertext; omitted from API"},
+        "remote_path": {"type": "string"},
+        "enabled": {"type": "boolean"},
+        "priority": {"type": "integer", "minimum": 1, "maximum": 999},
+        "purpose": {"enum": ["primary", "secondary", "backup", "cold_storage", "overflow", "streaming_source"]},
+        "status": {"enum": ["online", "offline", "error", "disabled", "testing"]},
+        "total": {"type": ["integer", "null"], "minimum": 0},
+        "used": {"type": ["integer", "null"], "minimum": 0},
+        "free": {"type": ["integer", "null"], "minimum": 0},
+        "last_check": {"$ref": "#/$defs/timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "user": {
+      "type": "object",
+      "required": ["id", "username", "password_hash", "role", "enabled", "favorites", "progress"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "username": {"type": "string", "minLength": 3, "maxLength": 80},
+        "display_name": {"type": "string", "maxLength": 80},
+        "password_hash": {"type": "string"},
+        "role": {"enum": ["super_admin", "content_manager", "storage_manager", "viewer"]},
+        "enabled": {"type": "boolean"},
+        "max_active_streams": {"type": "integer", "minimum": 1},
+        "favorites": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "progress": {"type": "object", "additionalProperties": {"$ref": "#/$defs/progress"}}
+      },
+      "additionalProperties": true
+    },
+    "progress": {
+      "type": "object",
+      "required": ["content_id", "position", "duration", "last_watched"],
+      "properties": {
+        "content_id": {"$ref": "#/$defs/id"},
+        "position": {"type": "number", "minimum": 0},
+        "duration": {"type": "number", "minimum": 0},
+        "percent": {"type": "number", "minimum": 0, "maximum": 100},
+        "last_watched": {"$ref": "#/$defs/timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "session": {
+      "type": "object",
+      "required": ["id", "user_id", "created_at", "expires_at", "revoked"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["account", "playback"]},
+        "user_id": {"$ref": "#/$defs/id"},
+        "content_id": {"type": ["string", "null"]},
+        "mapping_id": {"type": ["string", "null"]},
+        "pipeline": {"enum": ["direct_play", "remux", "audio_transcode", "video_transcode", null]},
+        "csrf": {"type": "string", "description": "Account session only; never returned in admin listing"},
+        "nonce": {"type": "string", "description": "Playback session only; never returned in admin listing"},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "expires_at": {"$ref": "#/$defs/timestamp"},
+        "revoked": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "cache": {
+      "type": "object",
+      "required": ["id", "kind", "path", "size", "hits", "last_used", "pinned", "priority"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["active", "instant", "compatibility", "remote", "temporary"]},
+        "content_id": {"$ref": "#/$defs/id"},
+        "path": {"type": "string", "description": "Admin-internal only"},
+        "size": {"type": "integer", "minimum": 0},
+        "hits": {"type": "integer", "minimum": 0},
+        "last_used": {"$ref": "#/$defs/timestamp"},
+        "pinned": {"type": "boolean"},
+        "priority": {"type": "integer", "minimum": 1, "maximum": 100}
+      },
+      "additionalProperties": true
+    },
+    "job": {
+      "type": "object",
+      "required": ["id", "kind", "status", "progress", "payload", "created_at"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["source_analysis", "library_scan", "remote_download", "instant_start", "cache_cleanup", "transcode"]},
+        "status": {"enum": ["queued", "running", "completed", "failed"]},
+        "priority": {"enum": ["normal", "low"]},
+        "progress": {"type": "integer", "minimum": 0, "maximum": 100},
+        "message": {"type": "string"},
+        "payload": {"type": "object"},
+        "created_at": {"$ref": "#/$defs/timestamp"},
+        "started_at": {"$ref": "#/$defs/timestamp"},
+        "finished_at": {"$ref": "#/$defs/timestamp"}
+      },
+      "additionalProperties": true
+    },
+    "skip_intro": {
+      "type": "object",
+      "required": ["id", "series_id", "season", "episode"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "tmdb_id": {"type": ["integer", "null"]},
+        "series_id": {"$ref": "#/$defs/id"},
+        "season": {"type": "integer", "minimum": 0},
+        "episode": {"type": "integer", "minimum": 1},
+        "intro_start": {"type": ["number", "null"], "minimum": 0},
+        "intro_end": {"type": ["number", "null"], "minimum": 0},
+        "recap_start": {"type": ["number", "null"], "minimum": 0},
+        "recap_end": {"type": ["number", "null"], "minimum": 0}
+      },
+      "additionalProperties": true
+    }
+  }
+}

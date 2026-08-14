@@ -1,0 +1,28 @@
+# Python / JavaScript tooling
+__pycache__/
+node_modules/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+
+# Runtime JSON, logs and secrets (directory skeleton stays tracked)
+data/**/*.json
+data/**/*.jsonl
+data/**/*.key
+data/backups/*.zip
+!data/**/.gitkeep
+
+# Media and generated caches
+storage/media/*
+storage/cache/*/*
+storage/transcodes/*
+!storage/media/.gitkeep
+!storage/cache/*/.gitkeep
+!storage/transcodes/.gitkeep
+
+# Environment/editor
+.env
+.vscode/
+.idea/
+.DS_Store
