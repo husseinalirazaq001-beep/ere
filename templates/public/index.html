@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b10">
+  <meta name="description" content="{{ settings.platform_name }} — منصة مشاهدة عربية">
+  <title>{{ settings.platform_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+</head>
+<body data-page="{{ page }}" data-content-id="{{ content_id|default('') }}">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="/" aria-label="الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <span><b>{{ settings.platform_name }}</b><small>STREAM BEYOND</small></span>
+    </a>
+    <nav class="main-nav" aria-label="التنقل الرئيسي">
+      <a href="/" data-route="home">الرئيسية</a>
+      <a href="/movies" data-route="movies">أفلام</a>
+      <a href="/series" data-route="series">مسلسلات</a>
+      <a href="/favorites" data-route="favorites">قائمتي</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="searchToggle" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
+      <div class="search-popover" id="searchPopover">
+        <input id="globalSearch" type="search" placeholder="ابحث عن فيلم أو مسلسل..." autocomplete="off">
+        <div id="quickResults"></div>
+      </div>
+      <button class="profile-button" id="accountButton" aria-label="الحساب"><span id="accountInitial">ز</span><i></i></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero" aria-label="محتوى مميز">
+      <div class="hero-backdrop" id="heroBackdrop"></div><div class="hero-vignette"></div>
+      <div class="hero-content skeleton-group" id="heroContent">
+        <span class="eyebrow">اختيار المحررين</span>
+        <h1 class="skeleton-line wide">قصص أكبر من الشاشة</h1>
+        <div class="hero-meta skeleton-line"></div>
+        <p class="hero-description skeleton-line wide"></p>
+        <div class="hero-actions">
+          <button class="button primary skeleton-button" disabled>شاهد الآن</button>
+          <button class="button glass skeleton-button" disabled>التفاصيل</button>
+        </div>
+      </div>
+      <button class="scroll-cue" data-scroll="contentSections"><span></span>اكتشف المزيد</button>
+    </section>
+
+    <div id="contentSections" class="content-shell">
+      <section id="routeTitle" class="page-heading hidden"><div><span class="eyebrow">مكتبة مختارة</span><h1></h1><p></p></div></section>
+      <section id="detailView" class="detail-view hidden"></section>
+      <section id="emptyState" class="empty-state hidden"><span class="empty-icon">◇</span><h2>لا يوجد محتوى هنا بعد</h2><p>ستظهر العناصر هنا فور إضافتها.</p></section>
+      <div id="rails">
+        <section class="content-rail skeleton-rail" data-section="continue_watching"><div class="section-head"><div><span>تابع من حيث توقفت</span><h2>متابعة المشاهدة</h2></div><a href="/history">عرض السجل</a></div><div class="cards progress-cards"></div></section>
+        <section class="content-rail" data-section="trending"><div class="section-head"><div><span>الأكثر حديثاً</span><h2>رائج الآن</h2></div></div><div class="cards rank-cards"></div></section>
+        <section class="content-rail" data-section="popular"><div class="section-head"><div><span>اختيارات الجمهور</span><h2>الأكثر مشاهدة</h2></div></div><div class="cards"></div></section>
+        <section class="content-rail" data-section="recent"><div class="section-head"><div><span>وصل حديثاً</span><h2>أضيف مؤخراً</h2></div></div><div class="cards"></div></section>
+        <section class="content-rail" data-section="movies"><div class="section-head"><div><span>ليلة سينمائية</span><h2>أفلام مختارة</h2></div><a href="/movies">كل الأفلام</a></div><div class="cards"></div></section>
+        <section class="content-rail" data-section="series"><div class="section-head"><div><span>حكايات ممتدة</span><h2>مسلسلات تستحق وقتك</h2></div><a href="/series">كل المسلسلات</a></div><div class="cards"></div></section>
+        <section class="content-rail" data-section="episodes"><div class="section-head"><div><span>جديد المواسم</span><h2>أحدث الحلقات</h2></div></div><div class="cards episode-cards"></div></section>
+        <section class="content-rail" data-section="recommended"><div class="section-head"><div><span>مختارة لك</span><h2>قد يعجبك أيضاً</h2></div></div><div class="cards"></div></section>
+        <section class="genres-section" data-section="genres"><div class="section-head"><div><span>اعثر على مزاجك</span><h2>تصفح حسب التصنيف</h2></div></div><div class="genre-grid"></div></section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="/"><span class="brand-mark"><i></i></span><span><b>{{ settings.platform_name }}</b><small>STREAM BEYOND</small></span></a>
+    <p>تجربة مشاهدة آمنة وسلسة. المحتوى المتاح يأتي من مكتبة المنصة المصرح بها.</p>
+    <div class="footer-links"><a href="/movies">الأفلام</a><a href="/series">المسلسلات</a><a href="/history">سجل المشاهدة</a><a href="/admin">الإدارة</a></div>
+    <small>© 2026 {{ settings.platform_name }}. جميع الحقوق محفوظة.</small>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="تنقل الهاتف"><a href="/"><i>⌂</i>الرئيسية</a><a href="/movies"><i>◉</i>الأفلام</a><a href="/search"><i>⌕</i>بحث</a><a href="/series"><i>▣</i>المسلسلات</a><a href="/favorites"><i>♡</i>قائمتي</a></nav>
+
+  <div class="modal-layer" id="authModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="authModal"></div>
+    <section class="modal auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" data-close="authModal" aria-label="إغلاق">×</button>
+      <div class="auth-logo"><span class="brand-mark"><i></i></span></div>
+      <span class="eyebrow">مرحباً بعودتك</span><h2 id="authTitle">سجّل دخولك للمتابعة</h2>
+      <p>احفظ قائمتك وتابع المشاهدة من أي جهاز.</p>
+      <form id="loginForm">
+        <label>اسم المستخدم<input name="username" required autocomplete="username" placeholder="اسم المستخدم"></label>
+        <label>كلمة المرور<input name="password" type="password" required autocomplete="current-password" placeholder="••••••••••"></label>
+        <button class="button primary full" type="submit"><span>تسجيل الدخول</span><i class="button-loader"></i></button>
+        <p class="form-error" id="loginError"></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="account-menu" id="accountMenu">
+    <div><span class="account-avatar" id="menuInitial">ز</span><p><b id="menuName">زائر</b><small id="menuRole">سجّل الدخول للمزامنة</small></p></div>
+    <a href="/favorites">♡ قائمتي</a><a href="/history">◷ سجل المشاهدة</a><a href="/admin" id="adminLink" class="hidden">⚙ لوحة الإدارة</a>
+    <button id="logoutButton" class="hidden">تسجيل الخروج</button><button id="loginMenuButton">تسجيل الدخول</button>
+  </div>
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

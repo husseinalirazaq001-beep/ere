@@ -1,0 +1,9 @@
+Flask>=3.1,<4
+Werkzeug>=3.1,<4
+requests>=2.32,<3
+paramiko>=3.5,<5
+cryptography>=44,<48
+psutil>=6,<8
+itsdangerous>=2.2,<3
+gunicorn>=23,<24
+pytest>=8,<10
