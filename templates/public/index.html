@@ -83,7 +83,8 @@
       <p>احفظ قائمتك وتابع المشاهدة من أي جهاز.</p>
       <form id="loginForm">
         <label>اسم المستخدم<input name="username" required autocomplete="username" placeholder="اسم المستخدم"></label>
-        <label>كلمة المرور<input name="password" type="password" required autocomplete="current-password" placeholder="••••••••••"></label>
+        <label>كلمة المرور<input id="publicPassword" name="password" type="password" dir="ltr" required autocomplete="current-password" placeholder="••••••••••"></label>
+        <label class="show-password"><input id="showPublicPassword" type="checkbox"> إظهار كلمة المرور</label>
         <button class="button primary full" type="submit"><span>تسجيل الدخول</span><i class="button-loader"></i></button>
         <p class="form-error" id="loginError"></p>
       </form>

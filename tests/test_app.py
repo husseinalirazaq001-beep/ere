@@ -22,6 +22,13 @@ def login_admin(client):
     return {"X-CSRF-Token": csrf}
 
 
+def test_pages_do_not_block_on_external_frontend_dependencies(client):
+    home_html = client.get("/").get_data(as_text=True)
+    watch_html = client.get("/watch/mov-dune").get_data(as_text=True)
+    assert "fonts.googleapis.com" not in home_html
+    assert "cdn.jsdelivr.net" not in watch_html  # HLS.js is loaded lazily only when a rendition needs it
+
+
 def test_home_and_search_are_public(client):
     home = client.get("/api/home")
     assert home.status_code == 200
@@ -29,6 +36,7 @@ def test_home_and_search_are_public(client):
     assert payload["movies"]
     assert payload["series"]
     assert "featured" in payload
+    assert payload["featured"]["playable"] is False  # seed metadata is honest until a source is mapped
 
     result = client.get("/api/search?q=دارك")
     assert result.status_code == 200

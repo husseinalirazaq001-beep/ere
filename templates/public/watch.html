@@ -25,9 +25,8 @@
     <aside class="episode-drawer" id="episodeDrawer"><div class="drawer-head"><div><span>قائمة الحلقات</span><h2 id="drawerTitle">الحلقات</h2></div><button data-close-drawer>×</button></div><div class="drawer-seasons" id="drawerSeasons"></div><div class="drawer-list" id="drawerList"></div></aside>
     <div class="settings-popover" id="settingsPopover"><button data-panel="quality"><span>الجودة</span><b id="qualityValue">تلقائية</b></button><button data-panel="audio"><span>الصوت</span><b id="audioValue">الأصلي</b></button><button data-panel="speed"><span>سرعة التشغيل</span><b id="speedValue">عادية</b></button><div class="settings-options hidden" id="settingsOptions"></div></div>
   </main>
-  <div class="player-login hidden" id="playerLogin"><form id="watchLoginForm"><span class="brand-mark"><i></i></span><h2>سجّل الدخول للمشاهدة</h2><p>جلسة تشغيل قصيرة وآمنة لكل جهاز.</p><input name="username" placeholder="اسم المستخدم" required><input name="password" type="password" placeholder="كلمة المرور" required><button class="button primary full">تسجيل الدخول</button><small id="watchLoginError"></small><a href="/">العودة للرئيسية</a></form></div>
+  <div class="player-login hidden" id="playerLogin"><form id="watchLoginForm"><span class="brand-mark"><i></i></span><h2>سجّل الدخول للمشاهدة</h2><p>جلسة تشغيل قصيرة وآمنة لكل جهاز.</p><input name="username" placeholder="اسم المستخدم" required><input id="watchPassword" name="password" type="password" dir="ltr" placeholder="كلمة المرور" required><label class="watch-show-password"><input id="showWatchPassword" type="checkbox"> إظهار كلمة المرور</label><button class="button primary full">تسجيل الدخول</button><small id="watchLoginError"></small><a href="/">العودة للرئيسية</a></form></div>
   <div class="toast-stack" id="toasts"></div>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <script src="{{ url_for('static', filename='js/player.js') }}" defer></script>
 </body>
 </html>

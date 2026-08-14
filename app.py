@@ -765,6 +765,23 @@ def detect_episode(name: str, parent: str = "") -> tuple[int | None, int | None]
     return (int(season.group(1)) if season else 1, int(ep.group(1))) if ep else (None, None)
 
 
+def content_is_playable(item: dict[str, Any]) -> bool:
+    target_ids = {item.get("id")}
+    if item.get("type") == "series":
+        target_ids = {episode.get("id") for episode in STORE.all("episodes") if episode.get("series_id") == item.get("id") and episode.get("published", True)}
+    if not target_ids:
+        return False
+    for mapping in STORE.all("sources/files"):
+        if mapping.get("content_id") not in target_ids or not mapping.get("published", True):
+            continue
+        if mapping.get("local_path") and Path(mapping["local_path"]).is_file():
+            return True
+        storage = STORE.read("storage", mapping.get("storage_id", ""), {}) or {}
+        if mapping.get("remote_path") and storage.get("enabled", True):
+            return True
+    return False
+
+
 def safe_content(item: dict[str, Any], include_episodes: bool = False) -> dict[str, Any]:
     allowed = {
         "id", "type", "title", "original_title", "description", "year", "release_date", "rating",
@@ -774,6 +791,7 @@ def safe_content(item: dict[str, Any], include_episodes: bool = False) -> dict[s
         "recap_start", "recap_end",
     }
     clean = {k: v for k, v in item.items() if k in allowed}
+    clean["playable"] = content_is_playable(item)
     if item.get("type") == "series" and include_episodes:
         episodes = [safe_content(e) for e in STORE.all("episodes") if e.get("series_id") == item["id"] and e.get("published", True)]
         clean["episodes"] = sorted(episodes, key=lambda e: (e.get("season_number", 0), e.get("episode_number", 0)))
@@ -961,7 +979,7 @@ def secure_headers(response: Response):
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-    response.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' https://image.tmdb.org data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://cdn.jsdelivr.net; media-src 'self' blob:; connect-src 'self'; font-src 'self' data: https://fonts.gstatic.com")
+    response.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' https://image.tmdb.org data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdn.jsdelivr.net; media-src 'self' blob:; connect-src 'self'; font-src 'self' data:")
     if request.path.startswith("/api/"):
         response.headers.setdefault("Cache-Control", "no-store")
     return response

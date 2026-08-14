@@ -48,7 +48,7 @@
   </div>
 
   <div class="admin-modal-layer" id="adminModal"><div class="modal-shade" data-modal-close></div><section class="admin-modal"><header><div><span id="modalEyebrow">إدارة</span><h2 id="modalTitle">إضافة عنصر</h2></div><button data-modal-close>×</button></header><div id="modalBody"></div></section></div>
-  <div class="admin-login hidden" id="adminLogin"><form id="adminLoginForm"><span class="brand-symbol"><i></i></span><small>SECURE CONTROL</small><h1>لوحة إدارة المنصة</h1><p>سجّل الدخول بحساب إداري معتمد.</p><label>اسم المستخدم<input name="username" required autocomplete="username"></label><label>كلمة المرور<input name="password" type="password" required autocomplete="current-password"></label><button class="admin-button primary" type="submit">دخول آمن</button><em id="adminLoginError"></em><a href="/">العودة للمنصة العامة</a></form></div>
+  <div class="admin-login hidden" id="adminLogin"><form id="adminLoginForm"><span class="brand-symbol"><i></i></span><small>SECURE CONTROL</small><h1>لوحة إدارة المنصة</h1><p>سجّل الدخول بحساب إداري معتمد.</p><label>اسم المستخدم<input name="username" required autocomplete="username"></label><label>كلمة المرور<input id="adminPassword" name="password" type="password" dir="ltr" required autocomplete="current-password"></label><label class="login-show-password"><input id="showAdminPassword" type="checkbox"> إظهار كلمة المرور للتأكد منها</label><button class="admin-button primary" type="submit">دخول آمن</button><em id="adminLoginError"></em><a href="/">العودة للمنصة العامة</a></form></div>
   <div class="admin-toasts" id="adminToasts"></div>
   <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
 </body>

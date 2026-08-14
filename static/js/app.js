@@ -13,7 +13,15 @@
     options.headers = {...(options.headers || {})};
     if (options.body && !(options.body instanceof FormData)) options.headers['Content-Type'] = 'application/json';
     if (!['GET','HEAD'].includes((options.method || 'GET').toUpperCase())) options.headers['X-CSRF-Token'] = csrf();
-    const response = await fetch(url, options);
+    const controller = window.AbortController ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), 15000) : null;
+    if (controller) options.signal = options.signal || controller.signal;
+    let response;
+    try { response = await fetch(url, options); }
+    catch (error) {
+      if (error.name === 'AbortError') throw new Error('انتهت مهلة الاتصال بالخادم. تحقق من الشبكة ثم أعد المحاولة.');
+      throw new Error('تعذر الاتصال بالخادم. أعد تحميل الصفحة.');
+    } finally { clearTimeout(timeout); }
     let result; try { result = await response.json(); } catch { result = {ok:false,error:{message:'استجابة غير صالحة من الخادم.'}}; }
     if (!response.ok || !result.ok) { const error = new Error(result.error?.message || 'تعذر إتمام العملية.'); error.code = result.error?.code; error.status = response.status; throw error; }
     return result.data;
@@ -31,10 +39,12 @@
   function card(item, {rank = false, progress = false} = {}) {
     const id = item.id || item.content_id;
     const active = state.favorites.has(id);
+    const playable = item.playable !== false;
     const percent = Math.max(0, Math.min(100, item.percent || 0));
     return `<article class="content-card" tabindex="0" data-id="${esc(id)}" data-href="${href(item)}">
       <div class="poster-wrap"><img src="${image(item)}" alt="${esc(item.title || item.parent_title)}" loading="lazy">
-        <div class="card-overlay"><button class="mini-play" data-watch="${esc(id)}" aria-label="تشغيل"></button><button class="favorite-mini ${active?'active':''}" data-favorite="${esc(id)}" aria-label="إضافة إلى قائمتي">${active?'♥':'♡'}</button></div>
+        ${playable ? '' : '<span class="availability-badge">بانتظار المصدر</span>'}
+        <div class="card-overlay"><button class="mini-play" ${playable ? `data-watch="${esc(id)}"` : 'data-unavailable'} aria-label="${playable ? 'تشغيل' : 'غير متاح للتشغيل'}"></button><button class="favorite-mini ${active?'active':''}" data-favorite="${esc(id)}" aria-label="إضافة إلى قائمتي">${active?'♥':'♡'}</button></div>
         ${progress ? `<div class="progress-bar"><i style="width:${percent}%"></i></div>` : ''}
       </div><div class="card-copy"><h3>${esc(item.parent_title || item.title)}</h3><p><span>${esc(item.year || typeLabel(item))}</span><i class="dot"></i><span>${item.rating ? `★ ${Number(item.rating).toFixed(1)}` : progress ? `${Math.round(percent)}%` : esc(typeLabel(item))}</span></p></div>
     </article>`;
@@ -45,6 +55,7 @@
       el.addEventListener('keydown', e => { if (e.key === 'Enter') location.href = el.dataset.href; });
     });
     $$('[data-watch]', root).forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); location.href = `/watch/${encodeURIComponent(btn.dataset.watch)}`; }));
+    $$('[data-unavailable]', root).forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); toast('لم يربط المدير ملف فيديو بهذا المحتوى بعد.', 'error'); }));
     $$('[data-favorite]', root).forEach(btn => btn.addEventListener('click', async e => {
       e.stopPropagation(); if (!state.user) return openModal('authModal');
       try { const out = await api(`/api/user/favorites/${encodeURIComponent(btn.dataset.favorite)}`, {method:'POST'}); btn.classList.toggle('active', out.active); btn.textContent = out.active ? '♥' : '♡'; out.active ? state.favorites.add(btn.dataset.favorite) : state.favorites.delete(btn.dataset.favorite); toast(out.active ? 'أضيف إلى قائمتك' : 'أزيل من قائمتك'); }
@@ -57,7 +68,7 @@
     $('#heroContent').classList.remove('skeleton-group');
     $('#heroContent').innerHTML = `<span class="eyebrow">اختيار المحررين · ${esc(typeLabel(item))}</span><h1>${esc(item.title)}</h1>
       <div class="hero-meta"><span class="rating">★ ${Number(item.rating || 0).toFixed(1)}</span><span>${esc(item.year || '')}</span><span class="meta-pill">+13</span><span>${esc((item.genres || []).slice(0,2).join(' · '))}</span></div>
-      <p class="hero-description">${esc(item.description)}</p><div class="hero-actions"><a class="button primary" href="/watch/${encodeURIComponent(item.id)}">${icon('play')} شاهد الآن</a><a class="button glass" href="${href(item)}">${icon('info')} التفاصيل</a><button class="button glass round" data-favorite="${esc(item.id)}" aria-label="إضافة إلى قائمتي">${state.favorites.has(item.id)?'♥':icon('plus')}</button></div>`;
+      <p class="hero-description">${esc(item.description)}</p><div class="hero-actions">${item.playable ? `<a class="button primary" href="/watch/${encodeURIComponent(item.id)}">${icon('play')} شاهد الآن</a>` : '<button class="button primary" data-unavailable>لم يُضف مصدر تشغيل بعد</button>'}<a class="button glass" href="${href(item)}">${icon('info')} التفاصيل</a><button class="button glass round" data-favorite="${esc(item.id)}" aria-label="إضافة إلى قائمتي">${state.favorites.has(item.id)?'♥':icon('plus')}</button></div>`;
     bindCards($('#heroContent'));
     const fav = $('[data-favorite]', $('#heroContent'));
     if (fav) fav.addEventListener('click', async () => {
@@ -79,7 +90,13 @@
       renderHero(data.featured); setRail('continue_watching', data.continue_watching, {progress:true}); setRail('trending', data.trending, {rank:true});
       ['popular','recent','movies','series','episodes','recommended','genres'].forEach(key => setRail(key, data[key]));
       routePage(data);
-    } catch (err) { $('#rails').innerHTML = `<div class="load-error">تعذر تحميل المكتبة. <button class="button glass" onclick="location.reload()">إعادة المحاولة</button></div>`; toast(err.message,'error'); }
+    } catch (err) {
+      $('#heroContent').classList.remove('skeleton-group');
+      $('#heroContent').innerHTML = `<span class="eyebrow">تعذر الاتصال</span><h1>لم تكتمل عملية التحميل</h1><p class="hero-description">${esc(err.message)}</p><button class="button primary" id="retryHome">إعادة المحاولة</button>`;
+      $('#rails').innerHTML = `<div class="load-error">تعذر تحميل المكتبة حالياً.</div>`;
+      $('#retryHome').addEventListener('click', () => location.reload());
+      toast(err.message,'error');
+    }
   }
   function routePage(data) {
     $$('.main-nav a').forEach(a => a.classList.toggle('active', a.dataset.route === page));
@@ -106,18 +123,19 @@
   async function loadDetail(id) {
     $('#hero').classList.add('hidden'); $('#rails').classList.add('hidden'); $('#detailView').classList.remove('hidden');
     try {
-      const item=await api(`/api/content/${encodeURIComponent(id)}`); const isSeries=item.type==='series'; const first=item.episodes?.[0];
-      $('#detailView').innerHTML=`<div class="detail-bg" style="background-image:url('${esc(item.backdrop||item.poster)}')"></div><div class="detail-copy"><span class="eyebrow">${esc(typeLabel(item))} · ${esc((item.genres||[]).join(' / '))}</span><h1>${esc(item.title)}</h1><div class="detail-meta"><span class="rating">★ ${Number(item.rating||0).toFixed(1)}</span><span>${esc(item.year||'')}</span><span>${item.runtime?`${item.runtime} دقيقة`:isSeries?`${item.seasons?.length||0} مواسم`:''}</span></div><p>${esc(item.description||'لا يوجد وصف متاح.')}</p><div class="hero-actions"><a class="button primary" href="/watch/${encodeURIComponent(first?.id||item.id)}">${icon('play')} ابدأ المشاهدة</a><button class="button glass" data-detail-favorite="${esc(item.id)}">${item.favorite?'♥ إزالة من قائمتي':icon('plus')+' أضف إلى قائمتي'}</button></div>${isSeries?renderSeasons(item):''}</div>`;
-      bindSeasonTabs(item); const fav=$('[data-detail-favorite]'); fav.onclick=async()=>{if(!state.user)return openModal('authModal');try{const out=await api(`/api/user/favorites/${item.id}`,{method:'POST'});fav.innerHTML=out.active?'♥ إزالة من قائمتي':icon('plus')+' أضف إلى قائمتي';toast(out.active?'أضيف إلى قائمتك':'أزيل من قائمتك');}catch(e){toast(e.message,'error')}};
+      const item=await api(`/api/content/${encodeURIComponent(id)}`); const isSeries=item.type==='series'; const first=item.episodes?.find(episode => episode.playable);
+      $('#detailView').innerHTML=`<div class="detail-bg" style="background-image:url('${esc(item.backdrop||item.poster)}')"></div><div class="detail-copy"><span class="eyebrow">${esc(typeLabel(item))} · ${esc((item.genres||[]).join(' / '))}</span><h1>${esc(item.title)}</h1><div class="detail-meta"><span class="rating">★ ${Number(item.rating||0).toFixed(1)}</span><span>${esc(item.year||'')}</span><span>${item.runtime?`${item.runtime} دقيقة`:isSeries?`${item.seasons?.length||0} مواسم`:''}</span></div><p>${esc(item.description||'لا يوجد وصف متاح.')}</p><div class="hero-actions">${item.playable ? `<a class="button primary" href="/watch/${encodeURIComponent(first?.id||item.id)}">${icon('play')} ابدأ المشاهدة</a>` : '<button class="button primary" data-unavailable>بانتظار ربط ملف الفيديو</button>'}<button class="button glass" data-detail-favorite="${esc(item.id)}">${item.favorite?'♥ إزالة من قائمتي':icon('plus')+' أضف إلى قائمتي'}</button></div>${isSeries?renderSeasons(item):''}</div>`;
+      bindSeasonTabs(item); bindCards($('#detailView')); const fav=$('[data-detail-favorite]'); fav.onclick=async()=>{if(!state.user)return openModal('authModal');try{const out=await api(`/api/user/favorites/${item.id}`,{method:'POST'});fav.innerHTML=out.active?'♥ إزالة من قائمتي':icon('plus')+' أضف إلى قائمتي';toast(out.active?'أضيف إلى قائمتك':'أزيل من قائمتك');}catch(e){toast(e.message,'error')}};
       if(item.similar?.length){$('#detailView').insertAdjacentHTML('afterend',`<section class="content-rail" id="similarRail"><div class="section-head"><div><span>اكتشف المزيد</span><h2>محتوى مشابه</h2></div></div><div class="cards">${item.similar.map(x=>card(x)).join('')}</div></section>`);bindCards($('#similarRail'));}
     } catch(e){$('#detailView').innerHTML=`<div class="load-error">${esc(e.message)}</div>`;}
   }
   function renderSeasons(item){const seasons=item.seasons||[];return `<div class="seasons-block"><div class="season-tabs">${seasons.map((s,i)=>`<button class="season-tab ${i?'':'active'}" data-season="${s}">الموسم ${s}</button>`).join('')}</div><div class="episode-list"></div></div>`}
-  function bindSeasonTabs(item){const list=$('.episode-list'); if(!list)return; const show=s=>{const eps=item.episodes.filter(e=>e.season_number==s);list.innerHTML=eps.map(e=>`<article class="episode-row"><span class="episode-number">${e.episode_number}</span><div><h4>${esc(e.title)}</h4><p>${e.runtime||0} دقيقة · ${esc(e.description||'')}</p></div><a class="button glass" href="/watch/${encodeURIComponent(e.id)}">${icon('play')} مشاهدة</a></article>`).join('')}; $$('.season-tab').forEach(t=>t.onclick=()=>{$$('.season-tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');show(t.dataset.season)}); if(item.seasons?.length)show(item.seasons[0]);}
+  function bindSeasonTabs(item){const list=$('.episode-list'); if(!list)return; const show=s=>{const eps=item.episodes.filter(e=>e.season_number==s);list.innerHTML=eps.map(e=>`<article class="episode-row"><span class="episode-number">${e.episode_number}</span><div><h4>${esc(e.title)}</h4><p>${e.runtime||0} دقيقة · ${esc(e.description||'')}</p></div>${e.playable?`<a class="button glass" href="/watch/${encodeURIComponent(e.id)}">${icon('play')} مشاهدة</a>`:'<span class="meta-pill">بانتظار المصدر</span>'}</article>`).join('')}; $$('.season-tab').forEach(t=>t.onclick=()=>{$$('.season-tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');show(t.dataset.season)}); if(item.seasons?.length)show(item.seasons[0]);}
   function openModal(id){const el=$('#'+id);el.classList.add('open');el.setAttribute('aria-hidden','false');setTimeout(()=>$('input',el)?.focus(),100)}
   function closeModal(id){const el=$('#'+id);el.classList.remove('open');el.setAttribute('aria-hidden','true')}
   async function refreshUser(){try{state.user=await api('/api/user/me');if(state.user)state.favorites=new Set(state.user.favorites||[]);updateAccount();}catch{}}
   function updateAccount(){const u=state.user;const initial=(u?.display_name||'ز').trim()[0];$('#accountInitial').textContent=initial;$('#menuInitial').textContent=initial;$('#menuName').textContent=u?.display_name||'زائر';$('#menuRole').textContent=u?({super_admin:'مدير عام',content_manager:'مدير محتوى',storage_manager:'مدير تخزين',viewer:'مشاهد'}[u.role]||u.role):'سجّل الدخول للمزامنة';$('#logoutButton').classList.toggle('hidden',!u);$('#loginMenuButton').classList.toggle('hidden',!!u);$('#adminLink').classList.toggle('hidden',!u||u.role==='viewer');}
+  $('#showPublicPassword').addEventListener('change', e => { $('#publicPassword').type = e.target.checked ? 'text' : 'password'; });
   $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;form.classList.add('loading');$('#loginError').textContent='';const data=Object.fromEntries(new FormData(form));try{const out=await api('/api/user/login',{method:'POST',body:JSON.stringify(data)});state.user=out.user;updateAccount();closeModal('authModal');toast('مرحباً بعودتك');setTimeout(()=>location.reload(),450)}catch(err){$('#loginError').textContent=err.message}finally{form.classList.remove('loading')}});
   $('#logoutButton').onclick=async()=>{try{await api('/api/user/logout',{method:'POST',body:'{}'});location.href='/'}catch(e){toast(e.message,'error')}};
   $('#loginMenuButton').onclick=()=>{ $('#accountMenu').classList.remove('open');openModal('authModal') };

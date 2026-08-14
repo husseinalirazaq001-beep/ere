@@ -1,5 +1,6 @@
-# Python
+# Python / JavaScript tooling
 __pycache__/
+node_modules/
 *.py[cod]
 .venv/
 .pytest_cache/
